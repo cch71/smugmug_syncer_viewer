@@ -22,23 +22,37 @@ use welcome::Welcome;
 
 const MAIN_CSS: Asset = asset!("/assets/main.css");
 
-#[derive(Routable, Clone, PartialEq, Debug)]
-#[rustfmt::skip]
-pub enum Route {
-    #[layout(Shell)]
-        #[route("/")]
-        HomeView {},
-        #[route("/folder/:node_id")]
-        FolderView { node_id: String },
-        #[route("/album/:album_key")]
-        AlbumView { album_key: String },
-        #[route("/album/:album_key/photo/:image_key")]
-        PhotoView { album_key: String, image_key: String },
-        #[route("/search?:query")]
-        SearchView { query: String },
-    #[end_layout]
-    #[route("/:..segments")]
-    NotFound { segments: Vec<String> },
+pub use routes::Route;
+
+/// Kept in its own module so the lint allow below covers the code `#[derive(Routable)]`
+/// generates: dioxus-router 0.7.10 emits code that newer rustc flags as unreachable,
+/// which `clippy -D warnings` in CI turns into an error. An allow on the enum itself
+/// does not reach the derived impls.
+mod routes {
+    #![allow(unreachable_code)]
+
+    use dioxus::prelude::*;
+
+    use super::{AlbumView, FolderView, HomeView, NotFound, PhotoView, SearchView, Shell};
+
+    #[derive(Routable, Clone, PartialEq, Debug)]
+    #[rustfmt::skip]
+    pub enum Route {
+        #[layout(Shell)]
+            #[route("/")]
+            HomeView {},
+            #[route("/folder/:node_id")]
+            FolderView { node_id: String },
+            #[route("/album/:album_key")]
+            AlbumView { album_key: String },
+            #[route("/album/:album_key/photo/:image_key")]
+            PhotoView { album_key: String, image_key: String },
+            #[route("/search?:query")]
+            SearchView { query: String },
+        #[end_layout]
+        #[route("/:..segments")]
+        NotFound { segments: Vec<String> },
+    }
 }
 
 impl Route {
